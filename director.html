@@ -5253,6 +5253,7 @@
         });
 
         showToast(res.message || `Routed ${selectedLetter.TrackingID}`, 'success');
+        autoQueueWhatsappAfterRoute(selectedLetter, res.letter, targets, sectionOfficers, currentPriority, deadline, minuteText);
         fileCache.delete(selectedLetter.MinutedFileId);
         strokes = [];
         placedMinuteBox = null;
@@ -5811,6 +5812,52 @@
           window.resizeTo(screen.availWidth, screen.availHeight);
         }
       } catch (e) {}
+    }
+
+    function autoQueueWhatsappAfterRoute(origLetter, routedLetter, targetSecIds, secOfficersMap, priority, deadline, minuteText) {
+      try {
+        if (!session || !session.token) return;
+        const l = routedLetter || origLetter || {};
+        const selectedNames = new Set();
+        Object.keys(secOfficersMap || {}).forEach(k => {
+          String(secOfficersMap[k] || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean).forEach(n => selectedNames.add(n));
+        });
+        const targetSecSet = new Set((targetSecIds || []).map(s => String(s).trim().toLowerCase()));
+        const nums = [];
+        (officersList || []).forEach(o => {
+          const wa = String(o.whatsapp || '').trim();
+          if (!wa) return;
+          const nm = String(o.displayName || '').trim().toLowerCase();
+          const pn = String(o.personName || '').trim().toLowerCase();
+          if (selectedNames.size > 0) {
+            if (selectedNames.has(nm) || (pn && selectedNames.has(pn))) nums.push(wa);
+          } else {
+            const oSecs = String(o.sectionId || '').split(',').map(s => s.trim().toLowerCase());
+            if (oSecs.some(s => targetSecSet.has(s))) nums.push(wa);
+          }
+        });
+        const uniqueNums = Array.from(new Set(nums));
+        if (!uniqueNums.length) return;
+        const msg = [
+          '*MedPost — Letter Routed to You*',
+          `Tracking ID: ${l.TrackingID || '-'}`,
+          l.LetterNumber ? `Letter No: ${l.LetterNumber}` : '',
+          `From: ${l.Sender || '-'}`,
+          `Subject: ${l.Subject || '-'}`,
+          `Priority: ${priority || l.Priority || 'Normal'}`,
+          deadline ? `Deadline: ${deadline}` : '',
+          minuteText ? `Minute: ${minuteText}` : ''
+        ].filter(Boolean).join('\n');
+        apiPost({
+          action: 'enqueueWhatsapp',
+          token: session.token,
+          trackingId: l.TrackingID || '',
+          to: uniqueNums,
+          message: msg,
+          fileId: l.MinutedFileId || l.OriginalFileId || '',
+          fileName: `${l.TrackingID || 'MedPost_Letter'}.pdf`
+        }).catch(() => {});
+      } catch (_) {}
     }
 
     function getDirWaGatewayUrl() {

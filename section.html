@@ -4377,6 +4377,7 @@
         });
         closeDelegateOfficerModal();
         showToast(res.message || `Assigned to ${officerName}.`, 'success');
+        autoQueueSectionWhatsapp(res.letter || selectedSectionLetter, [officerName], [sectionId], note ? `Delegation Note: ${note}` : 'Delegated to you by Unit Head');
         if (res.letter) {
           const idx = allLetters.findIndex(x => x.TrackingID === res.letter.TrackingID);
           if (idx !== -1) allLetters[idx] = res.letter;
@@ -5216,6 +5217,11 @@
         });
         closeForwardModal();
         showToast(res.message || 'Letter forwarded successfully.', 'success');
+        const fwdNames = [];
+        Object.keys(sectionOfficers || {}).forEach(k => {
+          String(sectionOfficers[k] || '').split(',').map(s => s.trim()).filter(Boolean).forEach(n => fwdNames.push(n));
+        });
+        autoQueueSectionWhatsapp(res.letter || selectedSectionLetter, fwdNames, targets, forwardNote ? `Forward Note: ${forwardNote}` : 'Forwarded to your section');
 
         const idx = allLetters.findIndex(l => l.TrackingID === selectedSectionLetter.TrackingID);
         if (idx !== -1 && res.letter) {
@@ -5631,6 +5637,48 @@
     /* ==================== WHATSAPP GATEWAY & SEND (ADMIN + SECTION) ==================== */
     const WA_GATEWAY_KEY = 'medpost_wa_gateway_url';
     let waPollTimer = null;
+
+    function autoQueueSectionWhatsapp(letter, officerNamesArr, targetSecIds, noteLine) {
+      try {
+        if (!session || !session.token || !letter) return;
+        const selectedNames = new Set((officerNamesArr || []).map(s => String(s).trim().toLowerCase()).filter(Boolean));
+        const targetSecSet = new Set((targetSecIds || []).map(s => String(s).trim().toLowerCase()).filter(Boolean));
+        const nums = [];
+        (officersList || []).forEach(o => {
+          const wa = String(o.whatsapp || '').trim();
+          if (!wa) return;
+          const nm = String(o.displayName || '').trim().toLowerCase();
+          const pn = String(o.personName || '').trim().toLowerCase();
+          if (selectedNames.size > 0) {
+            if (selectedNames.has(nm) || (pn && selectedNames.has(pn))) nums.push(wa);
+          } else if (targetSecSet.size > 0) {
+            const oSecs = String(o.sectionId || '').split(',').map(s => s.trim().toLowerCase());
+            if (oSecs.some(s => targetSecSet.has(s))) nums.push(wa);
+          }
+        });
+        const uniqueNums = Array.from(new Set(nums));
+        if (!uniqueNums.length) return;
+        const msg = [
+          '*MedPost — Letter Assigned / Forwarded*',
+          `Tracking ID: ${letter.TrackingID || '-'}`,
+          letter.LetterNumber ? `Letter No: ${letter.LetterNumber}` : '',
+          `From: ${letter.Sender || '-'}`,
+          `Subject: ${letter.Subject || '-'}`,
+          `Priority: ${letter.Priority || 'Normal'}`,
+          letter.Deadline ? `Deadline: ${letter.Deadline}` : '',
+          noteLine || ''
+        ].filter(Boolean).join('\n');
+        apiPost({
+          action: 'enqueueWhatsapp',
+          token: session.token,
+          trackingId: letter.TrackingID || '',
+          to: uniqueNums,
+          message: msg,
+          fileId: letter.MinutedFileId || letter.OriginalFileId || '',
+          fileName: `${letter.TrackingID || 'MedPost_Letter'}.pdf`
+        }).catch(() => {});
+      } catch (_) {}
+    }
 
     function getWaGatewayUrl() {
       try {
