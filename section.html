@@ -673,7 +673,7 @@
   <div id="appView" class="no-print hidden min-h-screen flex flex-col">
     <!-- Top Navbar -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-      <div class="w-full mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="w-full mx-auto px-3 sm:px-6 min-h-[4rem] py-2 flex flex-wrap items-center justify-between gap-2 sm:gap-4">
         <div class="flex items-center gap-3 min-w-0">
           <div id="headerBrandIcon" class="w-10 h-10 rounded-xl bg-blue-800 text-white flex items-center justify-center shrink-0 shadow-sm">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
@@ -687,17 +687,17 @@
           </div>
         </div>
 
-        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-          <div id="adminCloudStoragePill" class="hidden xl:flex flex-col gap-1 px-3 py-1.5 rounded-xl bg-gradient-to-r from-blue-50 via-sky-50 to-emerald-50 border border-blue-200 shadow-xs min-w-[170px]" title="Cloud Storage Space (12 GB Limit)">
-            <div class="flex items-center justify-between gap-2 text-[10px] font-extrabold text-blue-950">
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2.5 w-full sm:w-auto justify-between sm:justify-end">
+          <div id="adminCloudStoragePill" class="hidden flex flex-col gap-1 px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 via-blue-600 to-teal-500 text-white border border-indigo-400/40 shadow-sm min-w-[165px] flex-1 sm:flex-none" title="Cloud Storage Space (12 GB Limit)">
+            <div class="flex items-center justify-between gap-2 text-[10px] font-extrabold text-white">
               <span class="inline-flex items-center gap-1">
-                <span class="w-2 h-2 rounded-full bg-gradient-to-r from-blue-500 to-emerald-500"></span>
+                <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
                 <span>Cloud Storage</span>
               </span>
-              <span id="adminStorageText" class="font-mono font-extrabold text-blue-700">-- / 12 GB</span>
+              <span id="adminStorageText" class="font-mono font-extrabold text-cyan-100">-- / 12 GB</span>
             </div>
-            <div class="w-full h-2 rounded-full bg-white/90 border border-blue-200/80 overflow-hidden">
-              <div id="adminStorageBar" class="h-full bg-gradient-to-r from-emerald-500 via-sky-500 to-blue-600 transition-all" style="width: 0%"></div>
+            <div class="w-full h-2 rounded-full bg-white/25 overflow-hidden">
+              <div id="adminStorageBar" class="h-full bg-gradient-to-r from-lime-300 via-emerald-300 to-cyan-200 transition-all" style="width: 0%"></div>
             </div>
           </div>
           <button type="button" id="secUnseenAlertPill" onclick="focusFirstUnseenSectionLetter()"
@@ -1114,12 +1114,12 @@
             <table class="w-full text-left border-collapse">
               <thead>
                 <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  <th class="py-3 px-4">Tracking ID</th>
-                  <th class="py-3 px-4">Dates</th>
-                  <th class="py-3 px-4">Sender &amp; Subject</th>
-                  <th class="py-3 px-4">Assigned Sections &amp; Officer</th>
-                  <th class="py-3 px-4">Status / Priority</th>
-                  <th class="py-3 px-4 text-right">Details</th>
+                  <th class="py-3 px-2.5 sm:px-4">Tracking ID</th>
+                  <th class="hidden md:table-cell py-3 px-4">Dates</th>
+                  <th class="py-3 px-2.5 sm:px-4">Sender &amp; Subject</th>
+                  <th class="py-3 px-2.5 sm:px-4">Assigned Sections &amp; Officer</th>
+                  <th class="py-3 px-2.5 sm:px-4">Status / Priority</th>
+                  <th class="py-3 px-2.5 sm:px-4 text-right">Details</th>
                 </tr>
               </thead>
               <tbody id="adminMasterTableBody" class="divide-y divide-slate-100 text-xs">
@@ -1863,7 +1863,7 @@
       const pct = Math.max(0, Math.min(100, Number(info.pct || 0)));
       txt.textContent = `${info.freeGb !== undefined ? info.freeGb + ' GB Free' : '--'} / ${info.limitGb || 12} GB`;
       bar.style.width = pct + '%';
-      bar.className = `h-full transition-all ${pct > 85 ? 'bg-gradient-to-r from-rose-500 to-red-600' : (pct > 65 ? 'bg-gradient-to-r from-amber-400 to-orange-500' : 'bg-gradient-to-r from-emerald-500 via-sky-500 to-blue-600')}`;
+      bar.className = `h-full transition-all ${pct > 85 ? 'bg-gradient-to-r from-rose-400 to-red-500' : (pct > 65 ? 'bg-gradient-to-r from-amber-300 to-orange-400' : 'bg-gradient-to-r from-lime-300 via-emerald-300 to-cyan-200')}`;
       pill.classList.remove('hidden');
       pill.title = `Cloud Storage Space: ${info.usedGb || 0} GB used of ${info.limitGb || 12} GB (${info.freeGb || 0} GB free)`;
     }
@@ -3483,31 +3483,32 @@
 
         return `
         <tr class="hover:bg-slate-50 transition">
-          <td class="py-3 px-4 align-top whitespace-nowrap">
+          <td class="py-3 px-2.5 sm:px-4 align-top whitespace-nowrap">
             <div class="font-mono font-bold text-slate-900">${escapeHtml(l.TrackingID)}</div>
-            ${l.LetterNumber ? `<div class="font-mono text-[11px] font-semibold text-blue-700 mt-0.5">No: ${escapeHtml(l.LetterNumber)}</div>` : ''}
+            ${l.LetterNumber ? `<div class="font-mono text-[10px] sm:text-[11px] font-semibold text-blue-700 mt-0.5">No: ${escapeHtml(l.LetterNumber)}</div>` : ''}
+            <div class="md:hidden text-[10px] text-slate-500 mt-0.5">Rec: ${escapeHtml(l.ReceivedDate || '-')}</div>
           </td>
-          <td class="py-3 px-4 align-top whitespace-nowrap text-slate-600">
+          <td class="hidden md:table-cell py-3 px-4 align-top whitespace-nowrap text-slate-600">
             <div>Rec: ${escapeHtml(l.ReceivedDate || '-')}</div>
             ${l.RoutedTimestamp ? `<div class="text-[11px] text-slate-400">Rtd: ${escapeHtml(l.RoutedTimestamp.slice(0, 10))}</div>` : ''}
           </td>
-          <td class="py-3 px-4 align-top max-w-xs">
-            <div class="font-semibold text-slate-900">${escapeHtml(l.Sender)}</div>
-            <div class="text-slate-600 mt-0.5 line-clamp-2">${escapeHtml(l.Subject)}</div>
+          <td class="py-3 px-2.5 sm:px-4 align-top min-w-[165px] max-w-xs">
+            <div class="font-semibold text-slate-900 break-words">${escapeHtml(l.Sender)}</div>
+            <div class="text-slate-600 mt-0.5 line-clamp-2 break-words">${escapeHtml(l.Subject)}</div>
           </td>
-          <td class="py-3 px-4 align-top max-w-xs">
+          <td class="py-3 px-2.5 sm:px-4 align-top max-w-xs">
             ${secProgressHtml}
             ${holderHint}
             ${l.ResponsiblePerson ? `<div class="text-[11px] text-slate-500 mt-1">${escapeHtml(l.ResponsiblePerson)}</div>` : ''}
           </td>
-          <td class="py-3 px-4 align-top whitespace-nowrap">
+          <td class="py-3 px-2.5 sm:px-4 align-top whitespace-nowrap">
             <div class="flex flex-col items-start gap-1">
               ${renderStatusBadge(l.Status)}
               ${progressSummary}
               ${renderPriorityBadge(l.Priority)}
             </div>
           </td>
-          <td class="py-3 px-4 align-top text-right whitespace-nowrap">
+          <td class="py-3 px-2.5 sm:px-4 align-top text-right whitespace-nowrap">
             <div class="inline-flex items-center gap-1.5">
               <button type="button" onclick="openRouteMapModal('${escapeAttr(l.TrackingID)}')"
                       class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-semibold transition">
