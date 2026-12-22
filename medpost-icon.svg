@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- Pure White Rounded Tile with Subtle Clean Border -->
+  <rect x="8" y="8" width="240" height="240" rx="54" fill="#ffffff" stroke="#cbd5e1" stroke-width="6" />
+
+  <!-- Bold Centered MedPost Typography -->
+  <text x="128" y="114" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="900" font-size="88" letter-spacing="-2" fill="#dc2626">Med</text>
+  <text x="128" y="198" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="900" font-size="84" letter-spacing="-2" fill="#1d4ed8">Post</text>
+
+  <!-- Minimal Two-Tone Accent Underline -->
+  <rect x="52" y="216" width="72" height="8" rx="4" fill="#dc2626" />
+  <rect x="130" y="216" width="74" height="8" rx="4" fill="#1d4ed8" />
+</svg>

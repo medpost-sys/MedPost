@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="MedPost" />
+  <title>MedPost — Digital Postal & Minute Management System</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20256%20256%27%3E%3Crect%20x%3D%278%27%20y%3D%278%27%20width%3D%27240%27%20height%3D%27240%27%20rx%3D%2754%27%20fill%3D%27%23ffffff%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%276%27/%3E%3Ctext%20x%3D%27128%27%20y%3D%27114%27%20text-anchor%3D%27middle%27%20font-family%3D%27Segoe%20UI%2CArial%2Csans-serif%27%20font-weight%3D%27900%27%20font-size%3D%2788%27%20letter-spacing%3D%27-2%27%20fill%3D%27%23dc2626%27%3EMed%3C/text%3E%3Ctext%20x%3D%27128%27%20y%3D%27198%27%20text-anchor%3D%27middle%27%20font-family%3D%27Segoe%20UI%2CArial%2Csans-serif%27%20font-weight%3D%27900%27%20font-size%3D%2784%27%20letter-spacing%3D%27-2%27%20fill%3D%27%231d4ed8%27%3EPost%3C/text%3E%3Crect%20x%3D%2752%27%20y%3D%27216%27%20width%3D%2772%27%20height%3D%278%27%20rx%3D%274%27%20fill%3D%27%23dc2626%27/%3E%3Crect%20x%3D%27130%27%20y%3D%27216%27%20width%3D%2774%27%20height%3D%278%27%20rx%3D%274%27%20fill%3D%27%231d4ed8%27/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20256%20256%27%3E%3Crect%20x%3D%278%27%20y%3D%278%27%20width%3D%27240%27%20height%3D%27240%27%20rx%3D%2754%27%20fill%3D%27%23ffffff%27%20stroke%3D%27%23cbd5e1%27%20stroke-width%3D%276%27/%3E%3Ctext%20x%3D%27128%27%20y%3D%27114%27%20text-anchor%3D%27middle%27%20font-family%3D%27Segoe%20UI%2CArial%2Csans-serif%27%20font-weight%3D%27900%27%20font-size%3D%2788%27%20letter-spacing%3D%27-2%27%20fill%3D%27%23dc2626%27%3EMed%3C/text%3E%3Ctext%20x%3D%27128%27%20y%3D%27198%27%20text-anchor%3D%27middle%27%20font-family%3D%27Segoe%20UI%2CArial%2Csans-serif%27%20font-weight%3D%27900%27%20font-size%3D%2784%27%20letter-spacing%3D%27-2%27%20fill%3D%27%231d4ed8%27%3EPost%3C/text%3E%3Crect%20x%3D%2752%27%20y%3D%27216%27%20width%3D%2772%27%20height%3D%278%27%20rx%3D%274%27%20fill%3D%27%23dc2626%27/%3E%3Crect%20x%3D%27130%27%20y%3D%27216%27%20width%3D%2774%27%20height%3D%278%27%20rx%3D%274%27%20fill%3D%27%231d4ed8%27/%3E%3C/svg%3E" />
+  <link rel="alternate icon" type="image/x-icon" href="medpost-white.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://script.google.com" crossorigin />
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Sinhala:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Sinhala', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <script src="config.js"></script>
+  <style>
+    .hidden { display: none !important; }
+    svg { max-width: 100%; }
+    body {
+      font-family: 'Inter', 'Noto Sans Sinhala', system-ui, sans-serif;
+      min-height: 100vh;
+      min-height: 100dvh;
+    }
+    @keyframes medHeartbeat {
+      0%, 4%, 38%, 100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(220, 38, 38, 0)); }
+      11% { transform: scale(1.11); filter: drop-shadow(0 0 12px rgba(239, 68, 68, 0.72)) drop-shadow(0 0 3px rgba(254, 202, 202, 0.95)); }
+      20% { transform: scale(1.04); filter: drop-shadow(0 0 5px rgba(220, 38, 38, 0.3)); }
+    }
+    @keyframes postElectricSweep {
+      0%, 8% { background-position: 100% 0; filter: drop-shadow(0 0 0 rgba(56, 189, 248, 0)); }
+      18% { filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.55)); }
+      55% { background-position: 0% 0; filter: drop-shadow(0 0 6px rgba(37, 99, 235, 0.35)); }
+      62%, 100% { background-position: 0% 0; filter: drop-shadow(0 0 0 rgba(56, 189, 248, 0)); }
+    }
+    @keyframes boltMainShoot {
+      0%, 8% { stroke-dashoffset: 130; opacity: 0; }
+      14% { opacity: 0.95; }
+      52% { opacity: 0.9; }
+      62%, 100% { stroke-dashoffset: -350; opacity: 0; }
+    }
+    @keyframes boltSubShoot {
+      0%, 12% { stroke-dashoffset: 110; opacity: 0; }
+      18% { opacity: 0.85; }
+      56% { opacity: 0.8; }
+      66%, 100% { stroke-dashoffset: -350; opacity: 0; }
+    }
+    @keyframes medIgniteBurst {
+      0%, 6% { transform: scale(0.35); opacity: 0; }
+      12% { transform: scale(1.15); opacity: 0.95; }
+      26%, 100% { transform: scale(2.1); opacity: 0; }
+    }
+    @keyframes forwardDartOut {
+      0%, 34% { transform: translateX(-14px) scaleX(0.5); opacity: 0; }
+      46% { transform: translateX(4px) scaleX(1.1); opacity: 1; }
+      68%, 100% { transform: translateX(26px) scaleX(0.85); opacity: 0; }
+    }
+    .med-brand-anim { display: inline-block; transform-origin: center; animation: medHeartbeat 4s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+    .post-surge-text {
+      display: inline-block;
+      color: #1d4ed8;
+      background: linear-gradient(105deg, #1d4ed8 0%, #1d4ed8 36%, #0284c7 43%, #38bdf8 47%, #ffffff 50%, #fbbf24 52%, #ef4444 56%, #1d4ed8 64%, #1d4ed8 100%);
+      background-size: 300% 100%;
+      background-position: 100% 0;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: postElectricSweep 4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+    .bolt-main-anim { animation: boltMainShoot 4s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+    .bolt-sub-anim { animation: boltSubShoot 4s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+    .med-ignite-anim { transform-box: fill-box; transform-origin: center; animation: medIgniteBurst 4s ease-out infinite; }
+    .forward-dart-anim { transform-box: fill-box; transform-origin: left center; animation: forwardDartOut 4s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-slate-100 via-blue-50/40 to-teal-50/40 text-slate-800 min-h-screen flex flex-col justify-between antialiased">
+
+  <!-- Loading Overlay -->
+  <div id="loadingOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-sm w-full p-6 text-center">
+      <div class="mx-auto w-12 h-12 rounded-full border-4 border-blue-100 border-t-blue-700 animate-spin mb-4"></div>
+      <h3 id="loadingTitle" class="text-base font-semibold text-slate-900">Signing In...</h3>
+      <p id="loadingSubtitle" class="text-sm text-slate-500 mt-1">Verifying credentials &amp; opening your portal...</p>
+    </div>
+  </div>
+
+  <!-- Centered Login Container -->
+  <main class="flex-1 flex items-center justify-center p-4 sm:p-6">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+      <!-- Institutional Brand & Animated PC-to-PC Dispatch Header -->
+      <div class="bg-white px-6 pt-5 pb-4 border-b border-slate-100">
+        <div class="flex items-center justify-between gap-2">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold uppercase tracking-wider">
+            Unified Login
+          </span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="toggleAppFullscreen()" title="Toggle Full Screen"
+                    class="inline-flex items-center gap-1 px-2 py-1 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-semibold text-slate-600 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5v-4m0 4h-4m4 0l-5-5"/></svg>
+              <span>Full Screen</span>
+            </button>
+            <span id="connStatusLogin" class="inline-flex items-center gap-1.5 text-xs font-medium bg-slate-900 text-white px-2.5 py-1 rounded-full">
+              <span class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
+              Checking API...
+            </span>
+          </div>
+        </div>
+
+        <div class="text-center mt-3 mb-0.5">
+          <div class="relative inline-flex items-center justify-center px-3 py-3.5">
+            <h1 class="relative z-10 text-3xl sm:text-4xl font-black tracking-tight leading-none select-none inline-flex items-baseline">
+              <span class="med-brand-anim text-red-600">Med</span><span class="post-surge-text">Post</span>
+            </h1>
+            <!-- Lightning Surge + 4 Dispatched Envelopes bursting from Med across Post and forward -->
+            <svg viewBox="0 0 340 76" class="pointer-events-none absolute -left-2 top-1/2 -translate-y-1/2 w-[calc(100%+3.25rem)] h-[74px] z-20 overflow-visible" aria-hidden="true">
+              <defs>
+                <linearGradient id="boltGradIdx" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#ef4444" />
+                  <stop offset="35%" stop-color="#facc15" />
+                  <stop offset="70%" stop-color="#38bdf8" />
+                  <stop offset="100%" stop-color="#2563eb" />
+                </linearGradient>
+                <filter id="boltGlowIdx" x="-20%" y="-40%" width="140%" height="180%">
+                  <feDropShadow dx="0" dy="0" stdDeviation="1.8" flood-color="#38bdf8" flood-opacity="0.7" />
+                </filter>
+                <filter id="envGlowIdx" x="-35%" y="-35%" width="170%" height="170%">
+                  <feDropShadow dx="0" dy="1.5" stdDeviation="1.5" flood-color="#1e3a8a" flood-opacity="0.28" />
+                </filter>
+              </defs>
+              <!-- Spark Origin at Med -> Post junction -->
+              <circle cx="84" cy="38" r="10" fill="none" stroke="#ef4444" stroke-width="1.8" class="med-ignite-anim" />
+              <circle cx="84" cy="38" r="4.5" fill="#fca5a5" class="med-ignite-anim" />
+              <!-- Primary & Secondary Lightning Arcs -->
+              <path d="M 78 38 L 116 30 L 146 41 L 184 29 L 218 40 L 258 29 L 296 38 L 336 31"
+                    fill="none" stroke="url(#boltGradIdx)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+                    stroke-dasharray="95 380" filter="url(#boltGlowIdx)" class="bolt-main-anim" />
+              <path d="M 80 41 L 126 46 L 164 36 L 208 46 L 250 36 L 294 44 L 334 40"
+                    fill="none" stroke="#38bdf8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"
+                    stroke-dasharray="72 380" class="bolt-sub-anim" />
+              <!-- Forward Speed Darts ahead of RDHS -->
+              <g class="forward-dart-anim">
+                <line x1="286" y1="22" x2="328" y2="22" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" />
+                <path d="M 294 38 L 340 38 M 334 34.5 L 341 38 L 334 41.5" fill="none" stroke="#2563eb" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+                <line x1="284" y1="53" x2="324" y2="53" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" />
+              </g>
+              <!-- Envelope 1 (Upper Stream) -->
+              <g filter="url(#envGlowIdx)" opacity="0">
+                <line x1="-15" y1="-2" x2="-10" y2="-2" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round" />
+                <line x1="-18" y1="2" x2="-10" y2="2" stroke="#93c5fd" stroke-width="1.3" stroke-linecap="round" />
+                <rect x="-9" y="-6.5" width="18" height="13" rx="2.5" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.7" />
+                <path d="M -7.5 -5 L 0 0.8 L 7.5 -5" fill="none" stroke="#1d4ed8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="0" cy="0.8" r="2" fill="#dc2626" />
+                <animateMotion path="M 86 35 Q 165 4, 248 11 T 342 18" dur="4s" repeatCount="indefinite" rotate="auto"
+                               keyPoints="0; 0; 1; 1" keyTimes="0; 0.08; 0.48; 1"
+                               calcMode="spline" keySplines="0 0 1 1; 0.25 0.85 0.25 1; 0 0 1 1" />
+                <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.08;0.13;0.43;0.48;1" dur="4s" repeatCount="indefinite" />
+              </g>
+              <!-- Envelope 2 (Center Surge Stream) -->
+              <g filter="url(#envGlowIdx)" opacity="0">
+                <line x1="-15" y1="-2" x2="-10" y2="-2" stroke="#60a5fa" stroke-width="1.5" stroke-linecap="round" />
+                <line x1="-18" y1="2" x2="-10" y2="2" stroke="#fca5a5" stroke-width="1.3" stroke-linecap="round" />
+                <rect x="-9" y="-6.5" width="18" height="13" rx="2.5" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.7" />
+                <path d="M -7.5 -5 L 0 0.8 L 7.5 -5" fill="none" stroke="#1d4ed8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="0" cy="0.8" r="2" fill="#dc2626" />
+                <animateMotion path="M 84 38 Q 185 30, 280 35 L 344 37" dur="4s" repeatCount="indefinite" rotate="auto"
+                               keyPoints="0; 0; 1; 1" keyTimes="0; 0.15; 0.55; 1"
+                               calcMode="spline" keySplines="0 0 1 1; 0.25 0.85 0.25 1; 0 0 1 1" />
+                <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.15;0.20;0.50;0.55;1" dur="4s" repeatCount="indefinite" />
+              </g>
+              <!-- Envelope 3 (Lower Stream) -->
+              <g filter="url(#envGlowIdx)" opacity="0">
+                <line x1="-15" y1="-2" x2="-10" y2="-2" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round" />
+                <line x1="-18" y1="2" x2="-10" y2="2" stroke="#93c5fd" stroke-width="1.3" stroke-linecap="round" />
+                <rect x="-9" y="-6.5" width="18" height="13" rx="2.5" fill="#ffffff" stroke="#0d9488" stroke-width="1.7" />
+                <path d="M -7.5 -5 L 0 0.8 L 7.5 -5" fill="none" stroke="#0d9488" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="0" cy="0.8" r="2" fill="#dc2626" />
+                <animateMotion path="M 86 41 Q 165 72, 248 65 T 340 56" dur="4s" repeatCount="indefinite" rotate="auto"
+                               keyPoints="0; 0; 1; 1" keyTimes="0; 0.22; 0.62; 1"
+                               calcMode="spline" keySplines="0 0 1 1; 0.25 0.85 0.25 1; 0 0 1 1" />
+                <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.22;0.27;0.57;0.62;1" dur="4s" repeatCount="indefinite" />
+              </g>
+              <!-- Envelope 4 (Upper-Mid Convoy) -->
+              <g filter="url(#envGlowIdx)" opacity="0">
+                <line x1="-15" y1="-2" x2="-10" y2="-2" stroke="#60a5fa" stroke-width="1.5" stroke-linecap="round" />
+                <line x1="-18" y1="2" x2="-10" y2="2" stroke="#93c5fd" stroke-width="1.3" stroke-linecap="round" />
+                <rect x="-9" y="-6.5" width="18" height="13" rx="2.5" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.7" />
+                <path d="M -7.5 -5 L 0 0.8 L 7.5 -5" fill="none" stroke="#1d4ed8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="0" cy="0.8" r="2" fill="#dc2626" />
+                <animateMotion path="M 86 36 Q 175 14, 260 22 T 344 26" dur="4s" repeatCount="indefinite" rotate="auto"
+                               keyPoints="0; 0; 1; 1" keyTimes="0; 0.30; 0.70; 1"
+                               calcMode="spline" keySplines="0 0 1 1; 0.25 0.85 0.25 1; 0 0 1 1" />
+                <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.30;0.35;0.65;0.70;1" dur="4s" repeatCount="indefinite" />
+              </g>
+            </svg>
+          </div>
+          <p class="text-[11px] font-semibold uppercase tracking-widest text-slate-400 mt-1">
+            Digital Postal &amp; Minute System
+          </p>
+        </div>
+      </div>
+
+      <div class="bg-gradient-to-r from-slate-900 via-blue-900 to-teal-800 px-6 py-2.5 text-center text-white">
+        <p class="text-xs font-semibold tracking-wide">
+          Digital Postal & Minute Management System
+        </p>
+      </div>
+
+      <div id="configWarningBanner" class="hidden bg-amber-50 border-b border-amber-200 px-6 py-3 text-xs text-amber-800">
+        <strong>Setup Required:</strong> Update <code class="font-mono bg-amber-100 px-1 rounded">SCRIPT_URL</code> in
+        <code class="font-mono bg-amber-100 px-1 rounded">config.js</code> with your deployed Google Apps Script Web App URL.
+      </div>
+      <div id="contentUriBanner" class="hidden bg-blue-50 border-b border-blue-200 px-6 py-3 text-xs text-blue-900 leading-relaxed">
+        <strong>Tablet File Mode Notice:</strong> Opened via a sandboxed file manager (<code class="font-mono bg-blue-100 px-1 rounded">content://</code>). For automatic redirect, open <code class="font-mono bg-blue-100 px-1 rounded">file:///...</code> in Chrome, or tap <code class="font-mono font-bold">director.html</code>, <code class="font-mono font-bold">tapal.html</code>, or <code class="font-mono font-bold">section.html</code> directly for your role.
+      </div>
+
+      <form id="loginForm" class="p-6 space-y-4">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-600">
+          Enter your username and password. You will be automatically directed to your authorized portal
+          (<span class="font-semibold text-slate-800">Tapal</span>, <span class="font-semibold text-slate-800">Director</span>, <span class="font-semibold text-slate-800">Section</span>, or <span class="font-semibold text-slate-800">Admin</span>).
+        </div>
+
+        <div>
+          <label for="loginUsername" class="block text-sm font-medium text-slate-700 mb-1">Username</label>
+          <input id="loginUsername" type="text" required autocomplete="username" autofocus
+                 placeholder="Enter your username"
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-700 focus:border-blue-700" />
+        </div>
+
+        <div>
+          <label for="loginPassword" class="block text-sm font-medium text-slate-700 mb-1">Password</label>
+          <div class="relative">
+            <input id="loginPassword" type="password" required autocomplete="current-password"
+                   placeholder="Enter your password"
+                   class="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-700 focus:border-blue-700" />
+            <button type="button" id="toggleLoginPwd" class="absolute inset-y-0 right-0 px-3 text-slate-400 hover:text-slate-600" title="Show/Hide Password">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="deactivatedLoginBanner" class="hidden rounded-xl bg-rose-50 border-2 border-rose-400 px-3.5 py-2.5 text-center space-y-0.5">
+          <div class="text-xs font-extrabold text-rose-800 uppercase tracking-wide">&#9888; System Deactivated</div>
+          <div class="text-[11px] font-semibold text-rose-700">Contact Super Admin to activate the application.</div>
+        </div>
+
+        <p id="loginError" class="hidden text-xs font-medium text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2"></p>
+
+        <button type="submit" id="loginBtn"
+                class="w-full py-3 px-4 rounded-xl bg-blue-900 hover:bg-blue-950 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+          <span>Sign In &amp; Open My Portal</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <footer class="py-3 px-4 text-center text-xs text-slate-500 flex flex-col items-center justify-center gap-1.5">
+    <div class="flex flex-wrap items-center justify-center gap-2">
+      <span><span class="font-bold"><span class="text-red-600">Med</span><span class="text-blue-700">Post</span></span> &bull; Digital Postal & Minute Management System</span>
+      <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-900 font-bold shadow-sm">
+        <span class="w-1.5 h-1.5 rounded-full bg-red-600"></span>
+        Developed by Health Information Unit, Base Hospital Panadura
+      </span>
+    </div>
+    <p class="text-[11px] font-bold tracking-wide">
+      <span class="text-red-600">Smart Systems.</span> <span class="text-blue-700">Powerful Solutions.</span>
+    </p>
+  </footer>
+
+  <script>
+    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwKV6l1hteq4FHkiODkEzHczHopibqpq7DYhsiCuW4Co83lMfZeuWkMthEbq7RWy0QQ/exec";
+
+    function getScriptUrl() {
+      if (typeof SCRIPT_URL === 'string' &&
+          SCRIPT_URL.trim().length > 0 &&
+          !SCRIPT_URL.includes('YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL')) {
+        return SCRIPT_URL.trim();
+      }
+      try {
+        const storedUrl = localStorage.getItem('rdhsk_script_url');
+        if (storedUrl && storedUrl.trim().length > 0) {
+          return storedUrl.trim();
+        }
+      } catch (e) {}
+      return DEFAULT_SCRIPT_URL;
+    }
+
+    function isContentUriMode() {
+      return window.location.protocol === 'content:';
+    }
+
+    function isScriptConfigured() {
+      const url = getScriptUrl();
+      return typeof url === 'string' &&
+        url.trim().length > 0 &&
+        !url.includes('YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL');
+    }
+
+    function clearAllMedPostSessions() {
+      try {
+        sessionStorage.removeItem('rdhsk_tapal_session');
+        sessionStorage.removeItem('rdhsk_director_session');
+        sessionStorage.removeItem('rdhsk_section_session');
+        sessionStorage.removeItem('rdhsk_bootstrap_cache');
+        sessionStorage.removeItem('rdhsk_bulk_locked_sender');
+        const keys = [];
+        for (let i = 0; i < sessionStorage.length; i++) {
+          const k = sessionStorage.key(i);
+          if (k && /^rdhsk_(tapal|director|sec)_swr_/i.test(k)) {
+            keys.push(k);
+          }
+        }
+        keys.forEach(k => sessionStorage.removeItem(k));
+      } catch (e) {}
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      ensureStandaloneMaximized();
+      if (isContentUriMode()) {
+        const cuBanner = document.getElementById('contentUriBanner');
+        if (cuBanner) cuBanner.classList.remove('hidden');
+      }
+      if (String(window.location.search || '').includes('expired=1')) {
+        const errBox = document.getElementById('loginError');
+        if (errBox) {
+          errBox.textContent = 'Session expired. Please sign in again.';
+          errBox.classList.remove('hidden');
+        }
+        try {
+          if (window.history && window.history.replaceState) {
+            window.history.replaceState(null, '', window.location.pathname + window.location.hash);
+          }
+        } catch (e) {}
+      }
+      checkConfigAndPing();
+      document.getElementById('toggleLoginPwd').addEventListener('click', () => {
+        const inp = document.getElementById('loginPassword');
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+      });
+      document.getElementById('loginForm').addEventListener('submit', handleUnifiedLogin);
+    });
+
+    async function checkConfigAndPing() {
+      const badge = document.getElementById('connStatusLogin');
+      const banner = document.getElementById('configWarningBanner');
+      if (!isScriptConfigured()) {
+        banner.classList.remove('hidden');
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-300"></span> Not Configured';
+        return;
+      }
+      try {
+        const res = await fetch(`${getScriptUrl()}?action=ping`, { redirect: 'follow' });
+        const data = await res.json();
+        if (data && data.ok) {
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-300"></span> Connected';
+          const deactBanner = document.getElementById('deactivatedLoginBanner');
+          if (deactBanner) {
+            if (data.appActive === false || data.appStatus === 'DEACTIVE') {
+              deactBanner.classList.remove('hidden');
+              badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-400"></span> Deactivated';
+            } else {
+              deactBanner.classList.add('hidden');
+            }
+          }
+          if (!data.setupComplete) {
+            banner.innerHTML = '<strong>Backend Incomplete:</strong> Run <code class="font-mono bg-amber-100 px-1 rounded">setupSystem()</code> once in Google Apps Script.';
+            banner.classList.remove('hidden');
+          }
+        } else {
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-red-300"></span> API Error';
+          if (data && data.error) {
+            banner.innerHTML = `<strong>Backend API Error:</strong> ${escapeHtml(data.error)}`;
+            banner.classList.remove('hidden');
+          }
+        }
+      } catch (e) {
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-red-300"></span> Offline';
+        banner.innerHTML = `<strong>Connection Failed:</strong> ${escapeHtml(e.message || 'Network/CORS error')}. Check internet connection &amp; Apps Script deployment.`;
+        banner.classList.remove('hidden');
+      }
+    }
+
+    function encodeSsoPayload(sessionObj) {
+      const jsonStr = JSON.stringify(sessionObj);
+      return btoa(unescape(encodeURIComponent(jsonStr)));
+    }
+
+    function getTargetPortalForRole(role) {
+      const r = String(role || '').trim().toLowerCase();
+      if (r === 'tapal') return 'tapal.html';
+      if (r === 'director') return 'director.html';
+      if (r === 'section' || r === 'dept_head' || r === 'officer' || r === 'admin' || r === 'superadmin') return 'section.html';
+      return null;
+    }
+
+    async function handleUnifiedLogin(e) {
+      e.preventDefault();
+      const errBox = document.getElementById('loginError');
+      errBox.classList.add('hidden');
+
+      if (!isScriptConfigured()) {
+        errBox.textContent = 'Backend Web App URL is not configured.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      const username = document.getElementById('loginUsername').value.trim();
+      const password = document.getElementById('loginPassword').value;
+
+      setLoading(true, 'Signing In...', 'Verifying your credentials...');
+      try {
+        const res = await fetch(getScriptUrl(), {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'login',
+            username,
+            password,
+            portal: '',
+            includeWorkspace: true
+          })
+        });
+        const text = await res.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch (parseErr) {
+          throw new Error('Invalid response from Google Apps Script. Verify deployment permissions ("Anyone").');
+        }
+        if (!data.ok) {
+          if (data.deactivated) {
+            const deactBanner = document.getElementById('deactivatedLoginBanner');
+            if (deactBanner) deactBanner.classList.remove('hidden');
+          }
+          throw new Error(data.error || 'Login failed.');
+        }
+
+        const role = String(data.user && data.user.role || '').toLowerCase();
+        const targetPage = getTargetPortalForRole(role);
+        if (!targetPage) {
+          throw new Error('Unsupported account role: ' + role);
+        }
+
+        const sessionObj = { token: data.token, user: data.user };
+        const serialized = JSON.stringify(sessionObj);
+        clearAllMedPostSessions();
+        if (role === 'tapal' || role === 'admin' || role === 'superadmin') {
+          sessionStorage.setItem('rdhsk_tapal_session', serialized);
+        }
+        if (role === 'director' || role === 'admin' || role === 'superadmin') {
+          sessionStorage.setItem('rdhsk_director_session', serialized);
+        }
+        if (role === 'section' || role === 'dept_head' || role === 'officer' || role === 'admin' || role === 'superadmin') {
+          sessionStorage.setItem('rdhsk_section_session', serialized);
+        }
+        if (data.bootstrap) {
+          try {
+            sessionStorage.setItem('rdhsk_bootstrap_cache', JSON.stringify({
+              username: data.user.username,
+              role: role,
+              ts: Date.now(),
+              bundle: data.bootstrap
+            }));
+          } catch (storageErr) {}
+        }
+
+        if (isContentUriMode()) {
+          throw new Error(`Signed in as ${data.user.displayName} (${role}), but Android/Tablet file manager ("content://") blocks opening sibling HTML files. Please open "${targetPage}" directly from your tablet files or open via "file:///..." in Chrome.`);
+        }
+        setLoading(true, 'Login Successful!', `Redirecting ${data.user.displayName} to ${targetPage}...`);
+        const ssoHash = encodeSsoPayload(sessionObj);
+        window.location.href = `${targetPage}#sso=${encodeURIComponent(ssoHash)}`;
+      } catch (err) {
+        errBox.textContent = err.message || 'Sign in failed.';
+        errBox.classList.remove('hidden');
+        setLoading(false);
+      }
+    }
+
+    function setLoading(show, title, subtitle) {
+      const overlay = document.getElementById('loadingOverlay');
+      if (show) {
+        document.getElementById('loadingTitle').textContent = title || 'Please wait...';
+        document.getElementById('loadingSubtitle').textContent = subtitle || '';
+        overlay.classList.remove('hidden');
+      } else {
+        overlay.classList.add('hidden');
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function toggleAppFullscreen() {
+      const docEl = document.documentElement;
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (!fsEl) {
+        const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+        if (req) Promise.resolve(req.call(docEl)).catch(() => {});
+      } else {
+        const exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exit) Promise.resolve(exit.call(document)).catch(() => {});
+      }
+    }
+
+    function ensureStandaloneMaximized() {
+      try {
+        const isAppMode = (window.toolbar && !window.toolbar.visible) ||
+          (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+        if (isAppMode && (window.outerWidth < screen.availWidth - 20 || window.outerHeight < screen.availHeight - 20)) {
+          window.moveTo(0, 0);
+          window.resizeTo(screen.availWidth, screen.availHeight);
+        }
+      } catch (e) {}
+    }
+  </script>
+</body>
+</html>
