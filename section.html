@@ -2465,6 +2465,7 @@
 
     function getMySectionCanForward() {
       if (!session || !session.user || !isSectionPortalRole(session.user.role)) return false;
+      if (String(session.user.role || '').toLowerCase() === 'officer') return false;
       if (mySectionCanForward || session.user.canForward) return true;
       const mySecs = String(session.user.sectionId || '').split(',').map(s => s.trim()).filter(Boolean);
       return mySecs.some(secId => {
@@ -5702,8 +5703,8 @@
           trackingId: letter.TrackingID || '',
           to: uniqueNums,
           message: msg,
-          fileId: letter.MinutedFileId || letter.OriginalFileId || '',
-          fileName: `${letter.TrackingID || 'MedPost_Letter'}.pdf`
+          fileId: '',
+          fileName: ''
         }).then(r => {
           if (r && r.ok && !r.skipped) {
             showToast(`WhatsApp queued for ${uniqueNums.join(', ')}`, 'info');

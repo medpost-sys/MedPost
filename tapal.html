@@ -1921,7 +1921,18 @@
         return;
       }
 
-      setLoading(true, 'Uploading & Registering Letter...', 'Saving scan to Server...');
+      const filePayload = { ...selectedFilePayload };
+      document.getElementById('letterNumberInput').value = '';
+      if (singleSenderLocked && singleLockedSenderValue) {
+        document.getElementById('senderInput').value = singleLockedSenderValue;
+      } else {
+        document.getElementById('senderInput').value = '';
+      }
+      document.getElementById('subjectInput').value = '';
+      document.getElementById('letterDate').value = '';
+      clearSelectedFile();
+      showToast('Sending letter to Director in background...', 'info');
+
       try {
         const res = await apiPost({
           action: 'registerLetter',
@@ -1931,22 +1942,12 @@
           letterNumber,
           sender,
           subject,
-          fileName: selectedFilePayload.fileName,
-          mimeType: selectedFilePayload.mimeType,
-          fileBase64: selectedFilePayload.dataUrl
+          fileName: filePayload.fileName,
+          mimeType: filePayload.mimeType,
+          fileBase64: filePayload.dataUrl
         });
 
         showToast(`Registered ${res.letter.TrackingID} & sent to Director!`, 'success');
-        document.getElementById('letterNumberInput').value = '';
-        if (singleSenderLocked && singleLockedSenderValue) {
-          document.getElementById('senderInput').value = singleLockedSenderValue;
-        } else {
-          document.getElementById('senderInput').value = '';
-        }
-        document.getElementById('subjectInput').value = '';
-        document.getElementById('letterDate').value = '';
-        clearSelectedFile();
-
         if (res.nextTrackingId) {
           document.getElementById('trackingIdPreview').textContent = res.nextTrackingId;
         }
@@ -1961,9 +1962,7 @@
         }
         notifyDirectorViaWhatsapp([res.letter || { TrackingID: '', Sender: sender, Subject: subject }]);
       } catch (err) {
-        showToast(err.message, 'error');
-      } finally {
-        setLoading(false);
+        showToast('Send failed: ' + err.message, 'error');
       }
     }
 

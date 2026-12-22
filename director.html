@@ -2671,7 +2671,7 @@
     function prefetchNextPendingLetters(currentTrackingId) {
       if (!session || !allLetters.length) return;
       const pending = allLetters.filter(l => l.Status === 'Pending_Director' && l.TrackingID !== currentTrackingId);
-      const targets = pending.slice(0, 2);
+      const targets = pending.slice(0, 3);
       targets.forEach(item => {
         const fId = item.OriginalFileId;
         if (!fId || fileCache.has(fId) || activePrefetchSet.has(fId)) return;
@@ -5238,71 +5238,82 @@
       }
 
       const annotatedDataUrl = exportMergedPngDataUrl();
+      const routingLetter = selectedLetter;
+      const routingTrackingId = routingLetter.TrackingID;
+      const origStatus = routingLetter.Status;
+      const origPriority = routingLetter.Priority;
+      const origDeadline = routingLetter.Deadline;
+      const origRemarks = routingLetter.DirectorRemarks;
 
-      setLoading(
-        true,
-        'Saving Minuted Letter & Routing...',
-        `Routing annotated letter to ${checkedSections.length} section server folder(s)...`
-      );
-      try {
-        const res = await apiPost({
-          action: 'routeLetter',
-          token: session.token,
-          trackingId: selectedLetter.TrackingID,
-          assignedSections: checkedSections,
-          sectionOfficers,
-          responsiblePerson,
-          priority: selectedPriority,
-          minuteText,
-          deadline,
-          annotatedImageBase64: annotatedDataUrl
-        });
+      // Optimistic UI update: jump immediately to next letter while saving in background
+      routingLetter.Status = 'Routed';
+      routingLetter.Priority = selectedPriority;
+      routingLetter.Deadline = deadline;
+      routingLetter.DirectorRemarks = minuteText;
 
-        showToast(res.message || `Routed ${selectedLetter.TrackingID}`, 'success');
-        autoQueueWhatsappAfterRoute(selectedLetter, res.letter, checkedSections, sectionOfficers, selectedPriority, deadline, minuteText);
-        fileCache.delete(selectedLetter.MinutedFileId);
-        strokes = [];
-        placedMinuteBox = null;
-        placedSignatureStamp = null;
-        renderPlacedMinuteBoxOverlay();
-        renderPlacedStampOverlay();
-        if (dlDateEl) dlDateEl.value = '';
-        if (dlTimeEl) dlTimeEl.value = '';
-        updateUndoButton();
+      fileCache.delete(routingLetter.MinutedFileId);
+      strokes = [];
+      placedMinuteBox = null;
+      placedSignatureStamp = null;
+      renderPlacedMinuteBoxOverlay();
+      renderPlacedStampOverlay();
+      if (dlDateEl) dlDateEl.value = '';
+      if (dlTimeEl) dlTimeEl.value = '';
+      updateUndoButton();
 
-        // Update local letters list & jump to next pending letter
-        const idx = allLetters.findIndex(l => l.TrackingID === selectedLetter.TrackingID);
+      selectedLetter = null;
+      logsNeedRefresh = true;
+      renderLetterList();
+      saveDirectorSwrCache();
+      showToast(`Routing ${routingTrackingId} in background...`, 'info');
+
+      const nextPending = sortDirectorLettersOldestFirst(allLetters).find(l => l.Status === 'Pending_Director');
+      if (nextPending) {
+        selectLetter(nextPending.TrackingID, true).catch(() => {});
+      } else {
+        clearSectionSelections();
+        clearOfficerSelections();
+        totalPdfPages = 1;
+        viewedPdfPages = new Set([1]);
+        document.getElementById('minuteTextInput').value = '';
+        const stackWrap = document.getElementById('canvasStackWrap');
+        if (stackWrap) stackWrap.classList.add('hidden');
+        document.getElementById('canvasStage').classList.add('hidden');
+        document.getElementById('emptyCanvasState').classList.remove('hidden');
+        document.getElementById('letterMetaBar').classList.add('hidden');
+        document.getElementById('headerTrackingBadge').textContent = 'All Caught Up';
+        document.getElementById('headerSubjectLine').textContent = 'No pending letters remaining.';
+        document.getElementById('approveSendBtn').disabled = true;
+      }
+
+      apiPost({
+        action: 'routeLetter',
+        token: session.token,
+        trackingId: routingTrackingId,
+        assignedSections: checkedSections,
+        sectionOfficers,
+        responsiblePerson,
+        priority: selectedPriority,
+        minuteText,
+        deadline,
+        annotatedImageBase64: annotatedDataUrl
+      }).then((res) => {
+        showToast(res.message || `Routed ${routingTrackingId}`, 'success');
+        autoQueueWhatsappAfterRoute(routingLetter, res.letter, checkedSections, sectionOfficers, selectedPriority, deadline, minuteText);
+        const idx = allLetters.findIndex(l => l.TrackingID === routingTrackingId);
         if (idx !== -1 && res.letter) {
           allLetters[idx] = res.letter;
+          renderLetterList();
+          saveDirectorSwrCache();
         }
-        selectedLetter = null;
-        logsNeedRefresh = true;
+      }).catch((err) => {
+        routingLetter.Status = origStatus;
+        routingLetter.Priority = origPriority;
+        routingLetter.Deadline = origDeadline;
+        routingLetter.DirectorRemarks = origRemarks;
         renderLetterList();
-        saveDirectorSwrCache();
-
-        const nextPending = sortDirectorLettersOldestFirst(allLetters).find(l => l.Status === 'Pending_Director');
-        if (nextPending) {
-          await selectLetter(nextPending.TrackingID, true);
-        } else {
-          clearSectionSelections();
-          clearOfficerSelections();
-          totalPdfPages = 1;
-          viewedPdfPages = new Set([1]);
-          document.getElementById('minuteTextInput').value = '';
-          const stackWrap = document.getElementById('canvasStackWrap');
-          if (stackWrap) stackWrap.classList.add('hidden');
-          document.getElementById('canvasStage').classList.add('hidden');
-          document.getElementById('emptyCanvasState').classList.remove('hidden');
-          document.getElementById('letterMetaBar').classList.add('hidden');
-          document.getElementById('headerTrackingBadge').textContent = 'All Caught Up';
-          document.getElementById('headerSubjectLine').textContent = 'No pending letters remaining.';
-          document.getElementById('approveSendBtn').disabled = true;
-        }
-      } catch (err) {
-        showToast('Routing failed: ' + err.message, 'error');
-      } finally {
-        setLoading(false);
-      }
+        showToast(`Routing failed for ${routingTrackingId}: ${err.message}`, 'error');
+      });
     }
 
     /* ==================== DRAWERS & HELPERS ==================== */
@@ -5877,8 +5888,8 @@
           trackingId: l.TrackingID || '',
           to: uniqueNums,
           message: msg,
-          fileId: l.MinutedFileId || l.OriginalFileId || '',
-          fileName: `${l.TrackingID || 'MedPost_Letter'}.pdf`
+          fileId: '',
+          fileName: ''
         }).then(r => {
           if (r && r.ok && !r.skipped) {
             showToast(`WhatsApp queued for ${uniqueNums.join(', ')}`, 'info');
