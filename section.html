@@ -260,6 +260,36 @@
     </div>
   </div>
 
+  <!-- Section Send to Partner Institute Modal -->
+  <div id="secInstituteModal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-indigo-200 max-w-lg w-full overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="bg-indigo-800 px-5 py-3.5 flex items-center justify-between text-white shrink-0">
+        <div>
+          <h3 class="text-sm font-bold">Send Letter to Partner Institute</h3>
+          <p id="secInstSubtitle" class="text-[11px] text-indigo-100">Transfer letter + PDF directly to another MedPost institute</p>
+        </div>
+        <button type="button" onclick="closeSectionInstituteModal()" class="p-1.5 rounded-lg hover:bg-white/15 transition text-white">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-3.5 overflow-y-auto flex-1">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Select Partner Institute(s)</label>
+          <div id="secInstCheckboxes" class="max-h-44 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-2.5 space-y-1.5 text-xs"></div>
+        </div>
+        <div>
+          <label for="secInstNote" class="block text-xs font-semibold text-slate-700 mb-1">Transfer Note (Optional)</label>
+          <input id="secInstNote" type="text" placeholder="e.g. For necessary action / information"
+                 class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-600" />
+        </div>
+      </div>
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2 shrink-0">
+        <button type="button" onclick="closeSectionInstituteModal()" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700">Cancel</button>
+        <button type="button" id="secInstSendBtn" onclick="sendSectionInstituteNow()" class="px-4 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold shadow-sm transition">Send to Institute</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toastContainer" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
@@ -815,6 +845,10 @@
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
                     Forward to Section
                   </button>
+                  <button type="button" id="secSendInstBtn" onclick="openSectionInstituteModal()"
+                          class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+                    Send to Institute
+                  </button>
                   <a id="secDetDriveFileBtn" href="#" target="_blank" rel="noopener noreferrer"
                      class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
@@ -913,6 +947,70 @@
                   class="relative inline-flex items-center h-9 w-36 rounded-full p-1 transition bg-emerald-600 hover:bg-emerald-500 shadow-inner font-extrabold text-xs">
             <span id="superAdminSwitchLabel" class="w-full text-center">ACTIVE (ON)</span>
           </button>
+        </div>
+      </div>
+
+      <!-- Super Admin Exclusive: Inter-Institute Transfer Settings -->
+      <div id="superAdminInstitutesCard" class="hidden rounded-2xl border border-indigo-200 bg-white shadow-sm p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900">Super Admin — Connected Institutes &amp; Transfer Keys</h3>
+            <p class="text-xs text-slate-500">Configure this institute&apos;s identity and partner MedPost <code class="font-mono bg-slate-100 px-1 rounded">SCRIPT_URL</code>s for direct letter exchange.</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-indigo-100 text-indigo-800">Super Admin Only</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-5 space-y-3 bg-slate-50 rounded-xl border border-slate-200 p-4">
+            <div class="text-xs font-bold text-slate-800 uppercase tracking-wide">1. This Institute&apos;s Transfer Identity</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input id="saInstituteNameInput" type="text" placeholder="e.g. BH Panadura"
+                     class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-indigo-600" />
+              <div class="flex items-center gap-1">
+                <input id="saTransferKeyInput" type="text" placeholder="Incoming Key"
+                       class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-600" />
+                <button type="button" onclick="generateSaTransferKey()" class="px-2.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-[11px] font-bold text-slate-700">New</button>
+              </div>
+            </div>
+            <button type="button" onclick="saveMyInstituteIdentity()"
+                    class="w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+              Save Institute Name &amp; Transfer Key
+            </button>
+
+            <div class="pt-3 border-t border-slate-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <span id="saInstFormTitle" class="text-xs font-bold text-slate-800 uppercase tracking-wide">2. Add Partner Institute</span>
+                <button type="button" id="saCancelInstEditBtn" onclick="resetSaInstituteForm()" class="hidden text-[11px] font-semibold text-slate-500 underline">Cancel</button>
+              </div>
+              <input id="saEditInstId" type="hidden" value="" />
+              <input id="saPartnerNameInput" type="text" placeholder="Partner Name (e.g. RDHS Kalutara)"
+                     class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-indigo-600" />
+              <input id="saPartnerUrlInput" type="url" placeholder="Partner SCRIPT_URL (https://script.google.com/macros/s/.../exec)"
+                     class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-600" />
+              <input id="saPartnerKeyInput" type="text" placeholder="Partner's Incoming Transfer Key (INST-...)"
+                     class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-600" />
+              <button type="button" id="saSaveInstBtn" onclick="saveConnectedInstituteFromSa()"
+                      class="w-full py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold transition">
+                Add Partner Institute
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th class="py-2.5 px-3">Institute Name</th>
+                  <th class="py-2.5 px-3">SCRIPT_URL</th>
+                  <th class="py-2.5 px-3">Key</th>
+                  <th class="py-2.5 px-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="saInstitutesTableBody" class="divide-y divide-slate-100 text-xs">
+                <tr><td colspan="4" class="py-8 text-center text-slate-400">No partner institutes connected yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
 
@@ -1539,6 +1637,7 @@
     let usersList = [];
     let officersList = [];
     let whatsappRecipients = [];
+    let connectedInstitutes = [];
     let officersBackendReady = true;
     let fileCache = new Map();
     let sectionFileUrlCache = new Map();
@@ -2157,6 +2256,16 @@
       if (Array.isArray(bundle.whatsappRecipients)) {
         whatsappRecipients = bundle.whatsappRecipients;
       }
+      if (Array.isArray(bundle.institutes)) {
+        connectedInstitutes = bundle.institutes;
+      }
+      if (bundle && bundle.myInstituteInfo && session && session.user && session.user.role === 'superadmin') {
+        const nmInp = document.getElementById('saInstituteNameInput');
+        const kyInp = document.getElementById('saTransferKeyInput');
+        if (nmInp) nmInp.value = bundle.myInstituteInfo.instituteName || '';
+        if (kyInp) kyInp.value = bundle.myInstituteInfo.transferKey || '';
+        renderSaInstitutesTable();
+      }
 
       if (isAdminPortalRole(session.user.role)) {
         if (Array.isArray(bundle.users)) {
@@ -2234,8 +2343,12 @@
         document.getElementById('sectionInboxView').classList.add('hidden');
         document.getElementById('adminDashboardView').classList.remove('hidden');
         const superCard = document.getElementById('superAdminControlCard');
+        const superInstCard = document.getElementById('superAdminInstitutesCard');
         if (superCard) {
           superCard.classList.toggle('hidden', session.user.role !== 'superadmin');
+        }
+        if (superInstCard) {
+          superInstCard.classList.toggle('hidden', session.user.role !== 'superadmin');
         }
         document.getElementById('headerPortalTitle').innerHTML = '<span class="text-lg font-black tracking-tight"><span class="med-brand-anim text-red-600">Med</span><span class="post-surge-text">Post</span></span> <span class="text-slate-300 font-normal">|</span> <span class="text-sm font-bold text-slate-700">' + (session.user.role === 'superadmin' ? 'Super Admin Control' : 'Admin &amp; Master Tracking') + '</span>';
         document.getElementById('headerPortalSubtitle').textContent = 'Digital Postal & Minute Management System';
@@ -2898,6 +3011,10 @@
       const fwdBtn = document.getElementById('secForwardBtn');
       if (fwdBtn) {
         fwdBtn.classList.toggle('hidden', !getMySectionCanForward());
+      }
+      const instBtn = document.getElementById('secSendInstBtn');
+      if (instBtn) {
+        instBtn.classList.toggle('hidden', !getMySectionCanForward());
       }
 
       const fwdInfoBox = document.getElementById('secForwardedInfoBox');
@@ -5990,6 +6107,169 @@
     }
     if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator && typeof location !== 'undefined' && location.protocol.startsWith('http')) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    function generateSaTransferKey() {
+      const rnd = 'INST-' + Math.random().toString(36).slice(2, 10).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase();
+      const inp = document.getElementById('saTransferKeyInput');
+      if (inp) inp.value = rnd;
+    }
+
+    async function saveMyInstituteIdentity() {
+      if (!session || !session.token) return;
+      const instituteName = document.getElementById('saInstituteNameInput')?.value.trim();
+      const transferKey = document.getElementById('saTransferKeyInput')?.value.trim();
+      if (!instituteName || !transferKey) {
+        showToast('Enter both Institute Name and Transfer Key.', 'error');
+        return;
+      }
+      setLoading(true, 'Saving Institute Identity...', 'Updating Super Admin configuration...');
+      try {
+        const res = await apiPost({ action: 'saveInstituteTransferIdentity', token: session.token, instituteName, transferKey });
+        showToast(res.message || 'Institute identity saved!', 'success');
+      } catch (err) {
+        showToast(err.message || 'Could not save identity.', 'error');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function renderSaInstitutesTable() {
+      const tbody = document.getElementById('saInstitutesTableBody');
+      if (!tbody) return;
+      if (!connectedInstitutes.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="py-8 text-center text-slate-400">No partner institutes connected yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = connectedInstitutes.map(i => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-3 font-semibold text-slate-900">${escapeHtml(i.instituteName)}</td>
+          <td class="py-2.5 px-3 font-mono text-[11px] text-slate-600 max-w-[200px] truncate" title="${escapeAttr(i.scriptUrl || '')}">${escapeHtml(i.scriptUrl || '—')}</td>
+          <td class="py-2.5 px-3 font-mono text-[11px] text-indigo-800">${escapeHtml(i.transferKey || '—')}</td>
+          <td class="py-2.5 px-3 text-right space-x-1 whitespace-nowrap">
+            <button type="button" onclick="editSaInstitute('${escapeAttr(i.instituteId)}')" class="px-2 py-1 rounded border border-blue-200 bg-blue-50 text-blue-800 font-semibold">Edit</button>
+            <button type="button" onclick="deleteSaInstitute('${escapeAttr(i.instituteId)}')" class="px-2 py-1 rounded border border-red-200 bg-red-50 text-red-700 font-semibold">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function editSaInstitute(id) {
+      const item = connectedInstitutes.find(x => x.instituteId === id);
+      if (!item) return;
+      document.getElementById('saEditInstId').value = item.instituteId;
+      document.getElementById('saPartnerNameInput').value = item.instituteName || '';
+      document.getElementById('saPartnerUrlInput').value = item.scriptUrl || '';
+      document.getElementById('saPartnerKeyInput').value = item.transferKey || '';
+      document.getElementById('saInstFormTitle').textContent = '2. Edit Partner Institute';
+      document.getElementById('saSaveInstBtn').textContent = 'Save Changes';
+      document.getElementById('saCancelInstEditBtn').classList.remove('hidden');
+    }
+
+    function resetSaInstituteForm() {
+      document.getElementById('saEditInstId').value = '';
+      document.getElementById('saPartnerNameInput').value = '';
+      document.getElementById('saPartnerUrlInput').value = '';
+      document.getElementById('saPartnerKeyInput').value = '';
+      document.getElementById('saInstFormTitle').textContent = '2. Add Partner Institute';
+      document.getElementById('saSaveInstBtn').textContent = 'Add Partner Institute';
+      document.getElementById('saCancelInstEditBtn').classList.add('hidden');
+    }
+
+    async function saveConnectedInstituteFromSa() {
+      const instituteId = document.getElementById('saEditInstId').value.trim();
+      const instituteName = document.getElementById('saPartnerNameInput').value.trim();
+      const scriptUrl = document.getElementById('saPartnerUrlInput').value.trim();
+      const transferKey = document.getElementById('saPartnerKeyInput').value.trim();
+      if (!instituteName || !scriptUrl || !transferKey) {
+        showToast('Enter Partner Name, SCRIPT_URL, and Transfer Key.', 'error');
+        return;
+      }
+      setLoading(true, 'Saving Partner Institute...', 'Updating ConnectedInstitutes sheet...');
+      try {
+        const res = await apiPost({ action: 'saveConnectedInstitute', token: session.token, instituteId, instituteName, scriptUrl, transferKey });
+        if (res && res.institute) {
+          const idx = connectedInstitutes.findIndex(x => x.instituteId === res.institute.instituteId);
+          if (idx !== -1) connectedInstitutes[idx] = res.institute;
+          else connectedInstitutes.push(res.institute);
+        }
+        renderSaInstitutesTable();
+        resetSaInstituteForm();
+        showToast(res.message || 'Partner institute saved!', 'success');
+      } catch (err) {
+        showToast(err.message || 'Could not save partner institute.', 'error');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    async function deleteSaInstitute(instituteId) {
+      if (!confirm('Remove this connected partner institute?')) return;
+      setLoading(true, 'Removing Partner Institute...', 'Updating ConnectedInstitutes...');
+      try {
+        const res = await apiPost({ action: 'deleteConnectedInstitute', token: session.token, instituteId });
+        connectedInstitutes = connectedInstitutes.filter(x => x.instituteId !== instituteId);
+        renderSaInstitutesTable();
+        showToast(res.message || 'Removed.', 'success');
+      } catch (err) {
+        showToast(err.message || 'Delete failed.', 'error');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function openSectionInstituteModal() {
+      if (!selectedSectionLetter) {
+        showToast('Select a letter first.', 'error');
+        return;
+      }
+      document.getElementById('secInstSubtitle').textContent = `${selectedSectionLetter.TrackingID} — ${selectedSectionLetter.Subject || ''}`;
+      document.getElementById('secInstNote').value = '';
+      const box = document.getElementById('secInstCheckboxes');
+      if (!connectedInstitutes.length) {
+        box.innerHTML = '<div class="text-slate-500 p-1">No partner institutes configured yet. Ask Super Admin to add Connected Institutes.</div>';
+      } else {
+        box.innerHTML = connectedInstitutes.map(i => `
+          <label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-white cursor-pointer">
+            <input type="checkbox" value="${escapeAttr(i.instituteId)}" class="sec-inst-chk w-4 h-4 rounded text-indigo-700" />
+            <span class="font-semibold text-slate-800">${escapeHtml(i.instituteName)}</span>
+          </label>
+        `).join('');
+      }
+      document.getElementById('secInstituteModal').classList.remove('hidden');
+    }
+
+    function closeSectionInstituteModal() {
+      document.getElementById('secInstituteModal').classList.add('hidden');
+    }
+
+    async function sendSectionInstituteNow() {
+      const ids = Array.from(document.querySelectorAll('.sec-inst-chk:checked')).map(cb => cb.value);
+      if (!ids.length) {
+        showToast('Select at least one partner institute.', 'error');
+        return;
+      }
+      const note = document.getElementById('secInstNote')?.value.trim() || '';
+      const btn = document.getElementById('secInstSendBtn');
+      const orig = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Sending...';
+      try {
+        const res = await apiPost({
+          action: 'sendToPartnerInstitute',
+          token: session.token,
+          trackingId: selectedSectionLetter.TrackingID,
+          instituteIds: ids,
+          note
+        });
+        showToast(res.message || 'Sent to partner institute!', 'success');
+        closeSectionInstituteModal();
+      } catch (err) {
+        showToast(err.message || 'Transfer failed.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = orig;
+      }
     }
   </script>
 </body>
