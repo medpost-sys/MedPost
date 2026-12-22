@@ -5257,7 +5257,7 @@
         });
 
         showToast(res.message || `Routed ${selectedLetter.TrackingID}`, 'success');
-        autoQueueWhatsappAfterRoute(selectedLetter, res.letter, targets, sectionOfficers, currentPriority, deadline, minuteText);
+        autoQueueWhatsappAfterRoute(selectedLetter, res.letter, checkedSections, sectionOfficers, selectedPriority, deadline, minuteText);
         fileCache.delete(selectedLetter.MinutedFileId);
         strokes = [];
         placedMinuteBox = null;
