@@ -1194,6 +1194,7 @@
     let allLetters = [];
     let sectionsList = [];
     let officersList = [];
+    let whatsappRecipients = [];
     let checkedSectionsSet = new Set();
     let sectionOfficerMap = {};
     let sectionManualDraft = {};
@@ -1726,6 +1727,9 @@
       }
       allLetters = sortDirectorLettersOldestFirst(bundle.letters || []);
       sectionsList = bundle.sections || [];
+      if (Array.isArray(bundle.whatsappRecipients)) {
+        whatsappRecipients = bundle.whatsappRecipients;
+      }
       if (Array.isArray(bundle.logs)) {
         activityLogs = bundle.logs;
         logsNeedRefresh = false;
@@ -5824,9 +5828,26 @@
         });
         const targetSecSet = new Set((targetSecIds || []).map(s => String(s).trim().toLowerCase()));
         const nums = [];
+        const offWaNums = new Set();
+        (whatsappRecipients || []).forEach(u => {
+          const wa = String(u.whatsapp || '').trim();
+          if (!wa) return;
+          if (String(u.whatsappAlerts || 'ON').toUpperCase() === 'OFF') {
+            offWaNums.add(wa.replace(/[^0-9]/g, ''));
+            return;
+          }
+          const ot = String(u.officerTitle || '').trim().toLowerCase();
+          const dn = String(u.displayName || '').trim().toLowerCase();
+          const uSecs = String(u.sectionId || '').split(',').map(s => s.trim().toLowerCase());
+          if (selectedNames.size > 0) {
+            if ((ot && selectedNames.has(ot)) || (dn && selectedNames.has(dn))) nums.push(wa);
+          } else if (uSecs.some(s => targetSecSet.has(s))) {
+            nums.push(wa);
+          }
+        });
         (officersList || []).forEach(o => {
           const wa = String(o.whatsapp || '').trim();
-          if (!wa) return;
+          if (!wa || offWaNums.has(wa.replace(/[^0-9]/g, ''))) return;
           const nm = String(o.displayName || '').trim().toLowerCase();
           const pn = String(o.personName || '').trim().toLowerCase();
           if (selectedNames.size > 0) {
@@ -5856,6 +5877,10 @@
           message: msg,
           fileId: l.MinutedFileId || l.OriginalFileId || '',
           fileName: `${l.TrackingID || 'MedPost_Letter'}.pdf`
+        }).then(r => {
+          if (r && r.ok && !r.skipped) {
+            showToast(`WhatsApp queued for ${uniqueNums.join(', ')}`, 'info');
+          }
         }).catch(() => {});
       } catch (_) {}
     }

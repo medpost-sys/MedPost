@@ -1536,6 +1536,7 @@
     let sectionsList = [];
     let usersList = [];
     let officersList = [];
+    let whatsappRecipients = [];
     let officersBackendReady = true;
     let fileCache = new Map();
     let sectionFileUrlCache = new Map();
@@ -2151,6 +2152,9 @@
         ? sortSectionLettersFirstArrivedFirst(bundle.letters || [])
         : (bundle.letters || []);
       sectionsList = bundle.sections || [];
+      if (Array.isArray(bundle.whatsappRecipients)) {
+        whatsappRecipients = bundle.whatsappRecipients;
+      }
 
       if (isAdminPortalRole(session.user.role)) {
         if (Array.isArray(bundle.users)) {
@@ -5644,9 +5648,26 @@
         const selectedNames = new Set((officerNamesArr || []).map(s => String(s).trim().toLowerCase()).filter(Boolean));
         const targetSecSet = new Set((targetSecIds || []).map(s => String(s).trim().toLowerCase()).filter(Boolean));
         const nums = [];
+        const offWaNums = new Set();
+        (whatsappRecipients || []).forEach(u => {
+          const wa = String(u.whatsapp || '').trim();
+          if (!wa) return;
+          if (String(u.whatsappAlerts || 'ON').toUpperCase() === 'OFF') {
+            offWaNums.add(wa.replace(/[^0-9]/g, ''));
+            return;
+          }
+          const ot = String(u.officerTitle || '').trim().toLowerCase();
+          const dn = String(u.displayName || '').trim().toLowerCase();
+          const uSecs = String(u.sectionId || '').split(',').map(s => s.trim().toLowerCase());
+          if (selectedNames.size > 0) {
+            if ((ot && selectedNames.has(ot)) || (dn && selectedNames.has(dn))) nums.push(wa);
+          } else if (targetSecSet.size > 0 && uSecs.some(s => targetSecSet.has(s))) {
+            nums.push(wa);
+          }
+        });
         (officersList || []).forEach(o => {
           const wa = String(o.whatsapp || '').trim();
-          if (!wa) return;
+          if (!wa || offWaNums.has(wa.replace(/[^0-9]/g, ''))) return;
           const nm = String(o.displayName || '').trim().toLowerCase();
           const pn = String(o.personName || '').trim().toLowerCase();
           if (selectedNames.size > 0) {
@@ -5676,6 +5697,10 @@
           message: msg,
           fileId: letter.MinutedFileId || letter.OriginalFileId || '',
           fileName: `${letter.TrackingID || 'MedPost_Letter'}.pdf`
+        }).then(r => {
+          if (r && r.ok && !r.skipped) {
+            showToast(`WhatsApp queued for ${uniqueNums.join(', ')}`, 'info');
+          }
         }).catch(() => {});
       } catch (_) {}
     }
