@@ -5911,7 +5911,7 @@
         l.LetterNumber ? `Letter No: ${l.LetterNumber}` : '',
         `From: ${l.Sender || '-'}`,
         `Subject: ${l.Subject || '-'}`,
-        `Priority: ${currentPriority || l.Priority || 'Normal'}`,
+        `Priority: ${selectedPriority || l.Priority || 'Normal'}`,
         dlDate ? `Deadline: ${dlDate}` : '',
         minuteTxt ? `Director Minute: ${minuteTxt}` : ''
       ].filter(Boolean).join('\n');
@@ -5921,21 +5921,40 @@
       if (typeof sectionOfficersMap !== 'undefined') {
         sectionOfficersMap.forEach((arr) => (arr || []).forEach(n => selectedNames.add(String(n).toLowerCase())));
       }
-      const waOfficers = (officersList || []).filter(o => String(o.whatsapp || '').trim());
+      const waList = [];
+      const seenPhones = new Set();
+      (whatsappRecipients || []).forEach(u => {
+        const wa = String(u.whatsapp || '').trim();
+        if (!wa || String(u.whatsappAlerts || 'ON').toUpperCase() === 'OFF') return;
+        const key = wa.replace(/[^0-9]/g, '');
+        if (!key || seenPhones.has(key)) return;
+        seenPhones.add(key);
+        const title = u.officerTitle ? `${u.officerTitle} (${u.displayName})` : u.displayName;
+        waList.push({ label: title, whatsapp: wa, matchKeys: [u.officerTitle, u.displayName] });
+      });
+      (officersList || []).forEach(o => {
+        const wa = String(o.whatsapp || '').trim();
+        if (!wa) return;
+        const key = wa.replace(/[^0-9]/g, '');
+        if (!key || seenPhones.has(key)) return;
+        seenPhones.add(key);
+        const label = `${o.displayName}${o.personName ? ' (' + o.personName + ')' : ''}`;
+        waList.push({ label, whatsapp: wa, matchKeys: [o.displayName, o.personName] });
+      });
+
       const listEl = document.getElementById('dirWaOfficersList');
-      if (!waOfficers.length) {
-        listEl.innerHTML = '<div class="text-slate-500 p-1">No officers with WhatsApp numbers saved yet. Add numbers in Admin &rarr; Manage Responsible Persons or type below.</div>';
+      if (!waList.length) {
+        listEl.innerHTML = '<div class="text-slate-500 p-1">No officers with WhatsApp numbers saved yet. Add numbers in Admin &rarr; Manage User Accounts or type below.</div>';
       } else {
-        listEl.innerHTML = waOfficers.map(o => {
-          const isChecked = selectedNames.has(String(o.displayName || '').toLowerCase());
-          const label = `${o.displayName}${o.personName ? ' (' + o.personName + ')' : ''}`;
+        listEl.innerHTML = waList.map(item => {
+          const isChecked = (item.matchKeys || []).some(k => k && selectedNames.has(String(k).toLowerCase()));
           return `
             <label class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg hover:bg-white cursor-pointer">
               <span class="flex items-center gap-2 min-w-0">
-                <input type="checkbox" value="${escapeAttr(o.whatsapp)}" ${isChecked ? 'checked' : ''} class="dir-wa-chk w-3.5 h-3.5 rounded text-emerald-700" />
-                <span class="font-medium text-slate-800 truncate">${escapeHtml(label)}</span>
+                <input type="checkbox" value="${escapeAttr(item.whatsapp)}" ${isChecked ? 'checked' : ''} class="dir-wa-chk w-3.5 h-3.5 rounded text-emerald-700" />
+                <span class="font-medium text-slate-800 truncate">${escapeHtml(item.label)}</span>
               </span>
-              <span class="font-mono text-[11px] text-emerald-700 shrink-0">${escapeHtml(o.whatsapp)}</span>
+              <span class="font-mono text-[11px] text-emerald-700 shrink-0">${escapeHtml(item.whatsapp)}</span>
             </label>
           `;
         }).join('');

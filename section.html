@@ -5861,20 +5861,38 @@
 
       const listEl = document.getElementById('secWaOfficersList');
       const assignedOff = String(l.TargetOfficer || '').toLowerCase();
-      const waOfficers = (officersList || []).filter(o => String(o.whatsapp || '').trim());
-      if (!waOfficers.length) {
-        listEl.innerHTML = '<div class="text-slate-500 p-1">No officers with WhatsApp numbers saved yet. Add numbers in Admin &rarr; Manage Responsible Persons or type below.</div>';
+      const waList = [];
+      const seenPhones = new Set();
+      (whatsappRecipients || []).forEach(u => {
+        const wa = String(u.whatsapp || '').trim();
+        if (!wa || String(u.whatsappAlerts || 'ON').toUpperCase() === 'OFF') return;
+        const key = wa.replace(/[^0-9]/g, '');
+        if (!key || seenPhones.has(key)) return;
+        seenPhones.add(key);
+        const label = u.officerTitle ? `${u.officerTitle} (${u.displayName})` : u.displayName;
+        waList.push({ label, whatsapp: wa, matchKeys: [u.officerTitle, u.displayName] });
+      });
+      (officersList || []).forEach(o => {
+        const wa = String(o.whatsapp || '').trim();
+        if (!wa) return;
+        const key = wa.replace(/[^0-9]/g, '');
+        if (!key || seenPhones.has(key)) return;
+        seenPhones.add(key);
+        const label = `${o.displayName}${o.personName ? ' (' + o.personName + ')' : ''}`;
+        waList.push({ label, whatsapp: wa, matchKeys: [o.displayName, o.personName] });
+      });
+      if (!waList.length) {
+        listEl.innerHTML = '<div class="text-slate-500 p-1">No officers with WhatsApp numbers saved yet. Add numbers in Admin &rarr; Manage User Accounts or type below.</div>';
       } else {
-        listEl.innerHTML = waOfficers.map(o => {
-          const isAssigned = assignedOff && assignedOff.includes(String(o.displayName || '').toLowerCase());
-          const label = `${o.displayName}${o.personName ? ' (' + o.personName + ')' : ''}`;
+        listEl.innerHTML = waList.map(item => {
+          const isAssigned = assignedOff && (item.matchKeys || []).some(k => k && assignedOff.includes(String(k).toLowerCase()));
           return `
             <label class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg hover:bg-white cursor-pointer">
               <span class="flex items-center gap-2 min-w-0">
-                <input type="checkbox" value="${escapeAttr(o.whatsapp)}" ${isAssigned ? 'checked' : ''} class="sec-wa-chk w-3.5 h-3.5 rounded text-emerald-700" />
-                <span class="font-medium text-slate-800 truncate">${escapeHtml(label)}</span>
+                <input type="checkbox" value="${escapeAttr(item.whatsapp)}" ${isAssigned ? 'checked' : ''} class="sec-wa-chk w-3.5 h-3.5 rounded text-emerald-700" />
+                <span class="font-medium text-slate-800 truncate">${escapeHtml(item.label)}</span>
               </span>
-              <span class="font-mono text-[11px] text-emerald-700 shrink-0">${escapeHtml(o.whatsapp)}</span>
+              <span class="font-mono text-[11px] text-emerald-700 shrink-0">${escapeHtml(item.whatsapp)}</span>
             </label>
           `;
         }).join('');
